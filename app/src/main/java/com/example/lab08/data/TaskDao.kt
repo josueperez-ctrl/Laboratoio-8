@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TaskDao {
-    @Query("SELECT * FROM tasks ORDER BY id")
+    @Query("SELECT * FROM tasks ORDER BY id DESC")
     fun observeTasks(): Flow<List<Task>>
 
     @Insert
@@ -15,6 +15,12 @@ interface TaskDao {
 
     @Query("UPDATE tasks SET is_completed = NOT is_completed WHERE id = :id")
     suspend fun toggleCompletion(id: Int)
+
+    @Query("UPDATE tasks SET description = :description WHERE id = :id")
+    suspend fun updateTask(id: Int, description: String)
+
+    @Query("DELETE FROM tasks WHERE id = :id")
+    suspend fun deleteTask(id: Int)
 
     @Query("DELETE FROM tasks")
     suspend fun deleteAllTasks()

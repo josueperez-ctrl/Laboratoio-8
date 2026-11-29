@@ -15,19 +15,27 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+enum class TaskFilter {
+    ALL, PENDING, COMPLETED
+}
+
 data class TaskUiState(
     val tasks: List<Task> = emptyList(),
     val draft: String = "",
     val busy: Boolean = false,
     val loading: Boolean = true,
-    val message: String? = null
+    val message: String? = null,
+    val filter: TaskFilter = TaskFilter.ALL
 )
 
 sealed interface TaskEvent {
     data class DraftChanged(val text: String) : TaskEvent
     data class Toggle(val id: Int) : TaskEvent
+    data class Edit(val id: Int, val newDescription: String) : TaskEvent
+    data class Delete(val id: Int) : TaskEvent
     data object Add : TaskEvent
     data object DeleteAll : TaskEvent
+    data class FilterChanged(val filter: TaskFilter) : TaskEvent
 }
 
 class TaskViewModel(private val dao: TaskDao) : ViewModel() {
@@ -45,6 +53,7 @@ class TaskViewModel(private val dao: TaskDao) : ViewModel() {
         if (form.value.busy) return
         when (event) {
             is TaskEvent.DraftChanged -> form.value = form.value.copy(draft = event.text)
+            is TaskEvent.FilterChanged -> form.value = form.value.copy(filter = event.filter)
             TaskEvent.Add -> {
                 val description = form.value.draft.trim()
                 if (description.isEmpty()) return
@@ -55,6 +64,16 @@ class TaskViewModel(private val dao: TaskDao) : ViewModel() {
             }
             is TaskEvent.Toggle -> write("No se pudo cambiar el estado.") {
                 dao.toggleCompletion(event.id)
+            }
+            is TaskEvent.Edit -> {
+                val description = event.newDescription.trim()
+                if (description.isEmpty()) return
+                write("No se pudo editar la tarea.") {
+                    dao.updateTask(event.id, description)
+                }
+            }
+            is TaskEvent.Delete -> write("No se pudo eliminar la tarea.") {
+                dao.deleteTask(event.id)
             }
             TaskEvent.DeleteAll -> write("No se pudieron eliminar las tareas.") {
                 dao.deleteAllTasks()

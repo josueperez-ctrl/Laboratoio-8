@@ -1,5 +1,12 @@
 # Lab08 · Gestor de tareas con Room, MVVM y UDF
 
+## Ejercicio 1: Rediseño Estilo Google Tasks y Funcionalidades Adicionales
+
+Se ha rediseñado la vista principal inspirada en la interfaz de **Google Tasks**:
+- **Diseño estilo Google Tasks:** Encabezado con icono representativo, selector de filtros mediante chips ("Todas", "Pendientes", "Completadas"), casillas de verificación circulares, texto tachado para tareas completadas, sección desplegable para tareas completadas y un Botón de Acción Flotante (FAB).
+- **Característica 1 - Editar tareas:** Permite modificar el nombre o descripción de cualquier tarea existente mediante un diálogo emergente interactivo que actualiza el registro correspondiente en la base de datos Room.
+- **Característica 2 - Eliminar tareas (individual):** Permite eliminar tareas de manera individual haciendo clic en el icono de papelera de cada elemento con un diálogo de confirmación.
+
 ## Arquitectura
 
 **Modelo.** La entidad `Task`, el DAO y la base de datos Room guardan las tareas en `task_db`.
